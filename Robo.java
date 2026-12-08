@@ -10,19 +10,30 @@ public abstract class Robo {
     private int energia;
     private int vitorias;
     private int derrotas;
+    private int empates;
     private int pontos;
 
+    // Construtor utilizado no cadastro de um novo robô.
     public Robo(int codigo, String nome, int ataque, int defesa) {
+
+        this(codigo, nome, ataque, defesa, 100, 0, 0, 0, 0);
+    }
+
+    // Construtor utilizado para recuperar um robô do banco de dados.
+    // Mantém os valores que já estavam salvos.
+    public Robo(int codigo, String nome, int ataque, int defesa,
+                int energia, int vitorias, int derrotas,
+                int empates, int pontos) {
 
         this.codigo = codigo;
         this.nome = nome;
         this.ataque = ataque;
         this.defesa = defesa;
-
-        energia = 100;
-        vitorias = 0;
-        derrotas = 0;
-        pontos = 0;
+        this.energia = energia;
+        this.vitorias = vitorias;
+        this.derrotas = derrotas;
+        this.empates = empates;
+        this.pontos = pontos;
     }
 
     // Métodos getters: permitem consultar os atributos privados.
@@ -54,6 +65,10 @@ public abstract class Robo {
         return derrotas;
     }
 
+    public int getEmpates() {
+        return empates;
+    }
+
     public int getPontos() {
         return pontos;
     }
@@ -70,8 +85,7 @@ public abstract class Robo {
         return dano;
     }
 
-    // Polimorfismo: os métodos das subclasses são chamados
-    // dependendo do tipo de robô envolvido no combate.
+    // Polimorfismo: utiliza o comportamento da subclasse no combate.
     public int calcularDano(Robo alvo, int rodada) {
 
         int dano = modificarAtaque() - alvo.getDefesa();
@@ -89,12 +103,26 @@ public abstract class Robo {
         return dano;
     }
 
+    // Diminui a energia do robô quando ele recebe um ataque.
     public void receberDano(int dano) {
 
         energia -= dano;
 
         if (energia < 0) {
             energia = 0;
+        }
+    }
+
+    // Recupera energia sem ultrapassar o limite de 100.
+    public void recuperarEnergia(int quantidade) {
+
+        if (quantidade > 0 && energia < 100) {
+
+            energia += quantidade;
+
+            if (energia > 100) {
+                energia = 100;
+            }
         }
     }
 
@@ -108,6 +136,8 @@ public abstract class Robo {
     }
 
     public void registrarEmpate() {
+        empates++;
         pontos++;
     }
 }
+
